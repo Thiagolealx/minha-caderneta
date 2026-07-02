@@ -27,6 +27,7 @@ const ALERTAS = [
 
 const DURACOES = [
   { valor: 'indefinido', label: 'Sem limite' },
+  { valor: '15dias', label: '15 dias' },
   { valor: '30dias', label: '30 dias' },
   { valor: '6meses', label: '6 meses' },
   { valor: '1ano', label: '1 ano' },
@@ -46,7 +47,7 @@ function valoresIniciais(dataPadrao) {
   };
 }
 
-export default function TarefaForm({ aberto, onFechar, onSalvar, onExcluir, tarefaEditando, dataPadrao }) {
+export default function TarefaForm({ aberto, onFechar, onSalvar, onExcluir, onExcluirOcorrencia, tarefaEditando, dataPadrao }) {
   const [dados, setDados] = useState(() => valoresIniciais(dataPadrao));
   const [erro, setErro] = useState('');
 
@@ -260,8 +261,33 @@ export default function TarefaForm({ aberto, onFechar, onSalvar, onExcluir, tare
 
           {erro && <p className="text-sm font-medium text-alta">{erro}</p>}
 
+          {tarefaEditando && tarefaEditando.repeticao !== 'nao_repete' && (
+            <div className="flex gap-2 rounded-lg border border-line bg-paper-deep px-3 py-2.5">
+              <Trash2 size={15} className="mt-0.5 shrink-0 text-alta" />
+              <div className="flex flex-1 flex-col gap-1.5">
+                <p className="text-xs font-medium text-ink-soft">Excluir esta tarefa recorrente:</p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onExcluirOcorrencia(tarefaEditando)}
+                    className="flex-1 rounded-md border border-line py-1.5 text-xs font-medium text-ink-soft hover:border-alta hover:text-alta"
+                  >
+                    Só esta ocorrência
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onExcluir(tarefaEditando)}
+                    className="flex-1 rounded-md border border-alta/40 bg-alta/10 py-1.5 text-xs font-medium text-alta hover:bg-alta/20"
+                  >
+                    Todas as ocorrências
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="mt-1 flex gap-2">
-            {tarefaEditando && (
+            {tarefaEditando && tarefaEditando.repeticao === 'nao_repete' && (
               <button
                 type="button"
                 onClick={() => onExcluir(tarefaEditando)}

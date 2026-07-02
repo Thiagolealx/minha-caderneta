@@ -19,7 +19,7 @@ function estaConcluidaEmFn(tarefa, dataISO) {
 }
 
 export default function App() {
-  const { tarefas, criarTarefa, atualizarTarefa, excluirTarefa, alternarConcluida, tarefasDoDia, contagemPorData } =
+  const { tarefas, criarTarefa, atualizarTarefa, excluirTarefa, excluirOcorrencia, alternarConcluida, tarefasDoDia, contagemPorData } =
     useTarefas();
 
   const [abaAtiva, setAbaAtiva] = useState('dia');
@@ -64,6 +64,14 @@ export default function App() {
       fecharForm();
     },
     [excluirTarefa, fecharForm]
+  );
+
+  const excluirOcorrenciaEFechar = useCallback(
+    (tarefa) => {
+      excluirOcorrencia(tarefa.id, tarefa._dataISO);
+      fecharForm();
+    },
+    [excluirOcorrencia, fecharForm]
   );
 
   const handleToggle = useCallback(
@@ -124,6 +132,7 @@ export default function App() {
         onFechar={fecharForm}
         onSalvar={salvarTarefa}
         onExcluir={excluirEFechar}
+        onExcluirOcorrencia={excluirOcorrenciaEFechar}
         tarefaEditando={tarefaEditando}
         dataPadrao={format(dataSelecionada, 'yyyy-MM-dd')}
       />

@@ -7,6 +7,7 @@ import { ocorreNaData } from '../lib/recorrencia';
 function calcularDataFim(dataInicio, duracaoFim) {
   if (!duracaoFim || duracaoFim === 'indefinido') return undefined;
   const base = parseISO(dataInicio);
+  if (duracaoFim === '15dias') return format(addDays(base, 15), 'yyyy-MM-dd');
   if (duracaoFim === '30dias') return format(addDays(base, 30), 'yyyy-MM-dd');
   if (duracaoFim === '6meses') return format(addMonths(base, 6), 'yyyy-MM-dd');
   if (duracaoFim === '1ano') return format(addYears(base, 1), 'yyyy-MM-dd');
@@ -37,6 +38,7 @@ export function useTarefas() {
       alerta: dados.alerta || 'nenhum',
       concluida: false,
       concluidas: {},
+      excluidas: {},
     };
     setTarefas((prev) => [...prev, nova]);
     return nova;
@@ -63,6 +65,17 @@ export function useTarefas() {
 
   const excluirTarefa = useCallback((id) => {
     setTarefas((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  // Exclui apenas uma ocorrência específica de uma tarefa recorrente.
+  const excluirOcorrencia = useCallback((id, dataISO) => {
+    setTarefas((prev) =>
+      prev.map((t) => {
+        if (t.id !== id) return t;
+        const excluidas = { ...(t.excluidas || {}), [dataISO]: true };
+        return { ...t, excluidas };
+      })
+    );
   }, []);
 
   // Alterna conclusão para uma ocorrência específica (data).
@@ -120,10 +133,11 @@ export function useTarefas() {
       criarTarefa,
       atualizarTarefa,
       excluirTarefa,
+      excluirOcorrencia,
       alternarConcluida,
       tarefasDoDia,
       contagemPorData,
     }),
-    [tarefas, criarTarefa, atualizarTarefa, excluirTarefa, alternarConcluida, tarefasDoDia, contagemPorData]
+    [tarefas, criarTarefa, atualizarTarefa, excluirTarefa, excluirOcorrencia, alternarConcluida, tarefasDoDia, contagemPorData]
   );
 }
