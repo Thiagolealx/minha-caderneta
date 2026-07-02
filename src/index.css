@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap');
+
+@theme {
+  --color-paper: #F6F1E2;
+  --color-paper-deep: #EFE6CE;
+  --color-line: #DCCFA8;
+  --color-ink: #2B2A26;
+  --color-ink-soft: #6E6656;
+  --color-ink-faint: #A69C82;
+  --color-capa: #23504C;
+  --color-capa-light: #326D67;
+  --color-capa-dark: #163634;
+  --color-ochre: #C08A2E;
+  --color-baixa: #3E7A57;
+  --color-media: #C08A2E;
+  --color-alta: #A3402A;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Ruled paper texture used behind lists */
+.ruled-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 43px,
+    var(--color-line) 43px,
+    var(--color-line) 44px
+  );
+  background-attachment: local;
+}
+
+/* Spiral binding strip - the signature element */
+.spiral-edge {
+  position: relative;
+}
+
+.spiral-edge::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  background-image: radial-gradient(circle at 11px 16px, var(--color-paper) 0 5px, transparent 5.5px);
+  background-size: 22px 32px;
+  background-repeat: repeat-y;
+  background-position: 0 10px;
+  z-index: 10;
+}
+
+.spiral-edge::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  background-image: radial-gradient(circle at 11px 16px, transparent 0 5px, var(--color-line) 5.5px 6.5px, transparent 7px);
+  background-size: 22px 32px;
+  background-repeat: repeat-y;
+  background-position: 0 10px;
+  z-index: 11;
+  pointer-events: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-line);
+  border-radius: 999px;
+}
+
+@keyframes ring-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.animate-ring {
+  animation: ring-pulse 0.6s ease-in-out infinite;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-capa);
+  outline-offset: 2px;
+}
