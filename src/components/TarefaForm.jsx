@@ -25,6 +25,13 @@ const ALERTAS = [
   { valor: 'nenhum', label: 'Nenhum' },
 ];
 
+const DURACOES = [
+  { valor: 'indefinido', label: 'Sem limite' },
+  { valor: '30dias', label: '30 dias' },
+  { valor: '6meses', label: '6 meses' },
+  { valor: '1ano', label: '1 ano' },
+];
+
 function valoresIniciais(dataPadrao) {
   return {
     titulo: '',
@@ -33,6 +40,7 @@ function valoresIniciais(dataPadrao) {
     data: dataPadrao || format(new Date(), 'yyyy-MM-dd'),
     horario: '09:00',
     repeticao: 'nao_repete',
+    duracaoFim: 'indefinido',
     diasSemana: [],
     alerta: 'ambos',
   };
@@ -52,6 +60,7 @@ export default function TarefaForm({ aberto, onFechar, onSalvar, onExcluir, tare
         data: tarefaEditando.data,
         horario: tarefaEditando.horario,
         repeticao: tarefaEditando.repeticao,
+        duracaoFim: tarefaEditando.duracaoFim || 'indefinido',
         diasSemana: tarefaEditando.diasSemana || [],
         alerta: tarefaEditando.alerta,
       });
@@ -200,6 +209,27 @@ export default function TarefaForm({ aberto, onFechar, onSalvar, onExcluir, tare
                     {d.label}
                   </button>
                 ))}
+              </div>
+            )}
+            {dados.repeticao !== 'nao_repete' && (
+              <div className="mt-3">
+                <p className="mb-1.5 text-xs font-medium text-ink-soft">Repetir por quanto tempo?</p>
+                <div className="flex gap-1.5">
+                  {DURACOES.map((op) => (
+                    <button
+                      type="button"
+                      key={op.valor}
+                      onClick={() => atualizar('duracaoFim', op.valor)}
+                      className={`flex-1 rounded-lg border py-1.5 text-xs font-medium transition-colors ${
+                        dados.duracaoFim === op.valor
+                          ? 'border-capa bg-capa text-paper'
+                          : 'border-line text-ink-soft hover:border-ink-soft'
+                      }`}
+                    >
+                      {op.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>

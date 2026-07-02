@@ -1,8 +1,17 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { format } from 'date-fns';
+import { format, parseISO, addDays, addMonths, addYears } from 'date-fns';
 import { carregarTarefas, salvarTarefas } from '../lib/storage';
 import { ocorreNaData } from '../lib/recorrencia';
+
+function calcularDataFim(dataInicio, duracaoFim) {
+  if (!duracaoFim || duracaoFim === 'indefinido') return undefined;
+  const base = parseISO(dataInicio);
+  if (duracaoFim === '30dias') return format(addDays(base, 30), 'yyyy-MM-dd');
+  if (duracaoFim === '6meses') return format(addMonths(base, 6), 'yyyy-MM-dd');
+  if (duracaoFim === '1ano') return format(addYears(base, 1), 'yyyy-MM-dd');
+  return undefined;
+}
 
 export function useTarefas() {
   const [tarefas, setTarefas] = useState(() => carregarTarefas());
@@ -12,6 +21,8 @@ export function useTarefas() {
   }, [tarefas]);
 
   const criarTarefa = useCallback((dados) => {
+    const repeticao = dados.repeticao || 'nao_repete';
+    const duracaoFim = repeticao !== 'nao_repete' ? (dados.duracaoFim || 'indefinido') : undefined;
     const nova = {
       id: uuidv4(),
       titulo: dados.titulo,
@@ -19,8 +30,10 @@ export function useTarefas() {
       importancia: dados.importancia || 'media',
       data: dados.data,
       horario: dados.horario,
-      repeticao: dados.repeticao || 'nao_repete',
-      diasSemana: dados.repeticao === 'dias_especificos' ? (dados.diasSemana || []) : undefined,
+      repeticao,
+      duracaoFim,
+      dataFim: repeticao !== 'nao_repete' ? calcularDataFim(dados.data, duracaoFim) : undefined,
+      diasSemana: repeticao === 'dias_especificos' ? (dados.diasSemana || []) : undefined,
       alerta: dados.alerta || 'nenhum',
       concluida: false,
       concluidas: {},
@@ -30,13 +43,18 @@ export function useTarefas() {
   }, []);
 
   const atualizarTarefa = useCallback((id, dados) => {
+    const repeticao = dados.repeticao || 'nao_repete';
+    const duracaoFim = repeticao !== 'nao_repete' ? (dados.duracaoFim || 'indefinido') : undefined;
     setTarefas((prev) =>
       prev.map((t) =>
         t.id === id
           ? {
               ...t,
               ...dados,
-              diasSemana: dados.repeticao === 'dias_especificos' ? (dados.diasSemana || t.diasSemana || []) : undefined,
+              repeticao,
+              duracaoFim,
+              dataFim: repeticao !== 'nao_repete' ? calcularDataFim(dados.data, duracaoFim) : undefined,
+              diasSemana: repeticao === 'dias_especificos' ? (dados.diasSemana || t.diasSemana || []) : undefined,
             }
           : t
       )

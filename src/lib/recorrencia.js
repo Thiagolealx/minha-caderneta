@@ -1,4 +1,4 @@
-import { parseISO, isBefore, getDay, isSameDay } from 'date-fns';
+import { parseISO, isBefore, isAfter, getDay, isSameDay } from 'date-fns';
 
 // Verifica se uma tarefa ocorre em uma determinada data,
 // considerando o campo `repeticao` e, no caso de "dias_especificos",
@@ -9,6 +9,12 @@ export function ocorreNaData(tarefa, dataAlvo) {
   // Tarefas nunca ocorrem antes da data em que foram cadastradas.
   if (isBefore(dataAlvo, dataBase) && !isSameDay(dataAlvo, dataBase)) {
     return false;
+  }
+
+  // Respeita a data de término da repetição, se definida.
+  if (tarefa.dataFim) {
+    const dataFim = parseISO(tarefa.dataFim);
+    if (isAfter(dataAlvo, dataFim)) return false;
   }
 
   switch (tarefa.repeticao) {
